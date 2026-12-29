@@ -1,0 +1,307 @@
+/* Estilo geral inspirado no prompt de IA do Gemini */
+
+:root {
+  --fundo: #131314;
+  --fundo-painel: #1e1f20;
+  --fundo-entrada: #282a2c;
+  --texto: #e3e3e3;
+  --texto-suave: #a8abb0;
+  --azul: #8ab4f8;
+  --azul-escuro: #a8c7fa;
+  --borda: #3c4043;
+  --erro: #f28b82;
+}
+
+* {
+  box-sizing: border-box;
+}
+
+html,
+body {
+  height: 100%;
+  margin: 0;
+}
+
+body {
+  background: var(--fundo);
+  color: var(--texto);
+  font-family: "Google Sans", "Segoe UI", Roboto, Arial, sans-serif;
+  font-size: 16px;
+  line-height: 1.5;
+}
+
+/* Layout principal: coluna centralizada */
+.app {
+  display: flex;
+  flex-direction: column;
+  height: 100%;
+  max-width: 800px;
+  margin: 0 auto;
+  padding: 24px 16px;
+  gap: 16px;
+}
+
+.app-header {
+  text-align: center;
+}
+
+.app-title {
+  margin: 0;
+  font-size: 28px;
+  font-weight: 500;
+  background: linear-gradient(90deg, #8ab4f8, #c58af9, #f28b82);
+  -webkit-background-clip: text;
+  background-clip: text;
+  color: transparent;
+}
+
+.app-subtitle {
+  margin: 4px 0 0;
+  color: var(--texto-suave);
+  font-size: 14px;
+}
+
+/* Histórico do diálogo */
+.chat {
+  flex: 1;
+  overflow-y: auto;
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+  padding: 8px 4px;
+}
+
+.bubble {
+  max-width: 85%;
+  padding: 12px 16px;
+  border-radius: 18px;
+  animation: aparecer 0.2s ease-out;
+}
+
+.bubble p {
+  margin: 0;
+  /* pre-wrap mantém a indentação do resumo */
+  white-space: pre-wrap;
+}
+
+.bubble-label {
+  display: block;
+  margin-bottom: 4px;
+  font-size: 12px;
+  font-weight: 600;
+  color: var(--texto-suave);
+}
+
+/* Mensagem da agenda */
+.bubble.ia {
+  align-self: flex-start;
+  background: var(--fundo-painel);
+  border: 1px solid var(--borda);
+  border-bottom-left-radius: 4px;
+}
+
+/* Mensagem do usuário */
+.bubble.usuario {
+  align-self: flex-end;
+  background: #2a3b5c;
+  border-bottom-right-radius: 4px;
+}
+
+@keyframes aparecer {
+  from {
+    opacity: 0;
+    transform: translateY(6px);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+
+/* Aviso de erro ou falta de suporte */
+.aviso {
+  padding: 10px 14px;
+  border-radius: 12px;
+  background: rgba(242, 139, 130, 0.12);
+  border: 1px solid var(--erro);
+  color: var(--erro);
+  font-size: 14px;
+}
+
+/* Bloco de resumo */
+.resumo {
+  padding: 16px;
+  border-radius: 16px;
+  background: var(--fundo-painel);
+  border: 1px solid var(--borda);
+}
+
+.resumo-titulo {
+  margin: 0 0 12px;
+  font-size: 18px;
+  font-weight: 500;
+}
+
+.resumo-lista {
+  display: grid;
+  grid-template-columns: max-content 1fr;
+  gap: 6px 16px;
+  margin: 0 0 16px;
+}
+
+.resumo-lista dt {
+  color: var(--texto-suave);
+  font-size: 14px;
+}
+
+.resumo-lista dd {
+  margin: 0;
+  font-weight: 500;
+}
+
+.btn-novo {
+  padding: 10px 18px;
+  border-radius: 20px;
+  border: 1px solid var(--borda);
+  background: transparent;
+  color: var(--azul-escuro);
+  font-size: 14px;
+  cursor: pointer;
+}
+
+.btn-novo:hover {
+  background: rgba(138, 180, 248, 0.12);
+}
+
+/* Área de entrada */
+.entrada {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px;
+}
+
+.entrada-form {
+  display: flex;
+  flex: 1;
+  align-items: center;
+  gap: 8px;
+  padding: 6px 6px 6px 18px;
+  border-radius: 28px;
+  background: var(--fundo-entrada);
+  border: 1px solid var(--borda);
+}
+
+.campo-texto {
+  flex: 1;
+  min-width: 0;
+  border: none;
+  background: transparent;
+  color: var(--texto);
+  font-size: 15px;
+  font-family: inherit;
+  outline: none;
+}
+
+.campo-texto::placeholder {
+  color: var(--texto-suave);
+}
+
+.btn-enviar {
+  padding: 8px 16px;
+  border-radius: 20px;
+  border: none;
+  background: transparent;
+  color: var(--azul);
+  font-size: 14px;
+  font-weight: 600;
+  cursor: pointer;
+}
+
+.btn-enviar:hover {
+  background: rgba(138, 180, 248, 0.12);
+}
+
+/* Botão de cancelar ação */
+.btn-cancelar {
+  flex: 0 0 auto;
+  padding: 10px 14px;
+  border-radius: 20px;
+  border: 1px solid var(--erro);
+  background: transparent;
+  color: var(--erro);
+  font-size: 13px;
+  font-family: inherit;
+  font-weight: 600;
+  white-space: nowrap;
+  cursor: pointer;
+  transition: background 0.2s;
+}
+
+.btn-cancelar:hover {
+  background: rgba(242, 139, 130, 0.12);
+}
+
+/* Botão do microfone */
+.btn-microfone {
+  display: grid;
+  place-items: center;
+  flex: 0 0 auto;
+  width: 52px;
+  height: 52px;
+  border-radius: 50%;
+  border: 1px solid var(--borda);
+  background: var(--fundo-entrada);
+  color: var(--azul);
+  cursor: pointer;
+  transition: background 0.2s, color 0.2s, transform 0.2s;
+}
+
+.btn-microfone svg {
+  width: 24px;
+  height: 24px;
+  fill: currentColor;
+}
+
+.btn-microfone:hover:not(:disabled) {
+  background: rgba(138, 180, 248, 0.16);
+}
+
+/* Estado de escuta: botão destacado */
+.btn-microfone.ouvindo {
+  background: var(--azul);
+  color: #0b1d33;
+  animation: pulso 1.2s infinite;
+}
+
+/* Estado desabilitado: microfone bloqueado (IA falando ou fluxo parado) */
+.btn-microfone:disabled {
+  opacity: 0.45;
+  cursor: not-allowed;
+  animation: none;
+}
+
+@keyframes pulso {
+  0% {
+    box-shadow: 0 0 0 0 rgba(138, 180, 248, 0.5);
+  }
+  70% {
+    box-shadow: 0 0 0 14px rgba(138, 180, 248, 0);
+  }
+  100% {
+    box-shadow: 0 0 0 0 rgba(138, 180, 248, 0);
+  }
+}
+
+/* Linha de status: "escutando..." etc. */
+.status {
+  margin: 0;
+  min-height: 20px;
+  text-align: center;
+  font-size: 13px;
+  color: var(--texto-suave);
+}
+
+.oculto {
+  display: none !important;
+}

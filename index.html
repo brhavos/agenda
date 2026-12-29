@@ -1,0 +1,89 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Agenda por Voz</title>
+  <link rel="stylesheet" href="styles.css" />
+</head>
+<body>
+  <main class="app">
+    <!-- Cabeçalho com o título da aplicação -->
+    <header class="app-header">
+      <h1 class="app-title">Agenda por Voz</h1>
+      <p class="app-subtitle">Crie um compromisso falando com a agenda</p>
+    </header>
+
+    <!-- Área do diálogo: histórico de mensagens -->
+    <section id="chat" class="chat" aria-live="polite" aria-label="Histórico do diálogo">
+      <div class="bubble ia">
+        <span class="bubble-label">Agenda</span>
+        <p>Oi! Vamos criar um compromisso.</p>
+      </div>
+    </section>
+
+    <!-- Aviso de suporte ou erro. Fica oculto enquanto não houver mensagem -->
+    <div id="aviso" class="aviso oculto" role="alert"></div>
+
+    <!-- Resumo do compromisso. Aparece apenas no estado CONCLUIDO -->
+    <section id="resumo" class="resumo oculto" aria-label="Resumo do compromisso">
+      <h2 class="resumo-titulo">Resumo do compromisso</h2>
+      <dl class="resumo-lista">
+        <dt>Descrição</dt>
+        <dd id="resumo-descricao">—</dd>
+        <dt>Data de início</dt>
+        <dd id="resumo-data">—</dd>
+        <dt>Hora de início</dt>
+        <dd id="resumo-hora">—</dd>
+        <dt>Duração</dt>
+        <dd id="resumo-duracao">—</dd>
+        <dt>Data de término</dt>
+        <dd id="resumo-data-fim">—</dd>
+        <dt>Hora de término</dt>
+        <dd id="resumo-hora-fim">—</dd>
+        <dt>Lembrete (sim/não)</dt>
+        <dd id="resumo-lembrete">—</dd>
+        <dt>Data do lembrete</dt>
+        <dd id="resumo-lembrete-data">—</dd>
+        <dt>Hora do lembrete</dt>
+        <dd id="resumo-lembrete-hora">—</dd>
+        <dt>Validado em</dt>
+        <dd id="resumo-criacao-data">—</dd>
+        <dt>Hora da validação</dt>
+        <dd id="resumo-criacao-hora">—</dd>
+        <dt>Fuso horário</dt>
+        <dd id="resumo-fuso">—</dd>
+      </dl>
+      <button id="btn-novo" type="button" class="btn-novo">Novo agendamento</button>
+    </section>
+
+    <!-- Área de entrada: campo de texto e botão de microfone -->
+    <footer class="entrada">
+      <form id="form-texto" class="entrada-form">
+        <input
+          id="campo-texto"
+          class="campo-texto"
+          type="text"
+          autocomplete="off"
+          placeholder="Digite sua resposta (opcional)"
+          aria-label="Campo de texto"
+        />
+        <button type="submit" class="btn-enviar" aria-label="Enviar texto">Enviar</button>
+      </form>
+
+      <!-- Botão de cancelar ação: aparece só durante um agendamento -->
+      <button id="btn-cancelar" type="button" class="btn-cancelar oculto">Cancelar ação</button>
+
+      <button id="btn-microfone" type="button" class="btn-microfone" aria-label="Falar (liga ou desliga a escuta)">
+        <svg viewBox="0 0 24 24" aria-hidden="true" focusable="false">
+          <path d="M12 14a3 3 0 0 0 3-3V6a3 3 0 0 0-6 0v5a3 3 0 0 0 3 3z"></path>
+          <path d="M17 11a5 5 0 0 1-10 0H5a7 7 0 0 0 6 6.92V21h2v-3.08A7 7 0 0 0 19 11h-2z"></path>
+        </svg>
+      </button>
+    </footer>
+    <p id="status" class="status oculto" aria-live="polite"></p>
+  </main>
+
+  <script src="app.js"></script>
+</body>
+</html>
