@@ -1,0 +1,6 @@
+# Protege a configuração e arquivos internos quando o projeto roda em Apache
+<FilesMatch "^(config\.json|\.gitignore|\.htaccess|iniciar\.bat|mvp\.md)$">
+  Require all denied
+</FilesMatch>
+
+RedirectMatch 403 /\.git

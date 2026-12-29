@@ -26,13 +26,16 @@ solicitar para o usuário.
 - HTML;
 - Bootstrap;
 - CSS;
+- Back-end em PHP 5.6 (`api-agenda.php`);
 - Inteligência artificial - Gemini.
 
 ## Operação
 
 ### Usando a versão local (para testes)
 
+- Tenha o PHP 5.6 instalado e o comando `php` disponível no PATH.
 - Estando no windows explorer, dentro da pasta do projeto, dê dois cliques em `iniciar.bat`.
+- O `iniciar.bat` sobe o servidor embutido do PHP (`php -S localhost:8000 router.php`).
 - Abra no Chrome o endereço `http://localhost:8000`.
 
 Ponto de atenção: Não abrir diretamente o `index.html` com dois cliques (endereço `file://`). 
@@ -40,10 +43,10 @@ Nesse modo o Chrome pede a permissão do microfone a cada fala.
 
 ### Usando na internet
 
-Publicação: Para publicar na internet, envie `index.html`, `styles.css`, `app.js` e `config.json` por FTP. 
+Publicação: Para publicar na internet, envie `index.html`, `styles.css`, `app.js`, `api-agenda.php`, `.htaccess` e `config.json` por FTP. 
 Use um endereço `https://`, porque o Chrome só libera o microfone em páginas seguras.
 
-Ponto de atenção: O arquivo `iniciar.bat` fica só no computador local e não deve ser enviado para o FTP.
+Ponto de atenção: O arquivo `iniciar.bat` e o `router.php` ficam só no computador local e não devem ser enviados para o FTP. O `.htaccess` bloqueia o download direto do `config.json` em servidores Apache.
 
 ## Configurações (`config.json`)
 
@@ -55,8 +58,8 @@ Ponto de atenção: O arquivo `iniciar.bat` fica só no computador local e não 
 | `geminiModel` | Nome do modelo Gemini usado no diálogo | `gemini-3.8-flash` |
 | `geminiGerarPerguntas` | O Gemini também redige as perguntas. `false`: usa o texto fixo | `true` |
 
-Ponto de atenção: a chave do Gemini fica dentro do `config.json`.
-Qualquer pessoa que abrir a página pode ver a chave. 
+Ponto de atenção: a chave do Gemini fica dentro do `config.json`, só no servidor.
+O navegador nunca recebe a chave: ele fala com `api-agenda.php`, que lê o `config.json` e chama o Gemini. 
 Para o MVP, crie uma chave só para testes e com limite de uso.
 
 ## Escuta contínua
@@ -106,16 +109,19 @@ Como ligar o Gemini:
 
 Para ver o nome de um modelo atual, consulte `https://ai.google.dev/gemini-api/docs/models`.
 
--
+## Back-end PHP 5.6
 
+O projeto tem duas partes:
 
+- **index.html + app.js + styles.css (Front-end):** roda no navegador do usuário, cuida da interface, do microfone contínuo, do duplo bip, da voz feminina, do rascunho em tela e envia um POST em JSON para `api-agenda.php`.
+- **api-agenda.php (Back-end):** roda no servidor PHP 5.6, lê a chave `geminiApiKey` do `config.json` com segurança, chama a API do Gemini e devolve o JSON para o `index.html`.
 
+Ações do `api-agenda.php`:
 
+| Ação | Método | Para que serve |
+| --- | --- | --- |
+| `api-agenda.php?acao=config` | GET | Devolve a configuração sem a chave e informa se o Gemini está ativo |
+| `api-agenda.php?acao=gemini` | POST | Recebe o pedido Gemini e chama a API do Gemini no servidor |
 
-
-index.html (Front-end): roda no navegador do usuário, cuida da interface, do microfone contínuo, do duplo bip, da voz feminina, do rascunho em tela e envia um POST em JSON para /api-agenda.php.
-
-api-agenda.php (Back-end): roda no seu servidor PHP, lê GEMINI_API_KEY com segurança, chama a API do Gemini e devolve o JSON estruturado para o index.html.
-
-Fallback local no index.html: se o api-agenda.php ainda não estiver configurado ou der algum erro temporário de rede/cota, o próprio front-end consegue manter o teste funcionando localmente.
+Fallback local: se o `api-agenda.php` não estiver configurado ou der algum erro temporário de rede/cota, o próprio front-end consegue manter o teste funcionando localmente com as regras locais.
 

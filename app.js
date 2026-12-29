@@ -28,7 +28,7 @@ const ESTADOS = {
 };
 
 // ---------------------------------------------------------------
-// Configuração do aplicativo (arquivo config.json)
+// Configuração do aplicativo (lida do back-end PHP)
 // ---------------------------------------------------------------
 // Site aberto quando o usuário escolhe fechar a aplicação.
 // O padrão vale quando o config.json não existe ou não pode ser lido.
@@ -38,16 +38,16 @@ const CONFIG_PADRAO = {
   urlFechamento: 'https://www.google.com.br',
   tempoEsperaResposta: 15,
   tempoEsperaInteracao: 10,
-  // Chave da API Gemini. Vazia: o app usa só as regras locais.
-  geminiApiKey: '',
+  // O back-end PHP tem uma chave Gemini válida? Falso: usa só as regras locais.
+  geminiAtivo: false,
   geminiModel: 'gemini-3.8-flash',
   // Gemini também redige as perguntas. Desligado: usa o texto fixo.
   geminiGerarPerguntas: true,
 };
 const config = Object.assign({}, CONFIG_PADRAO);
 
-// A configuração é lida uma vez. O diálogo automático espera por ela.
-const configCarregada = fetch('config.json')
+// A configuração é lida uma vez no back-end PHP. A chave não vem para o navegador.
+const configCarregada = fetch('api-agenda.php?acao=config')
   .then((resposta) => (resposta.ok ? resposta.json() : null))
   .then((dados) => {
     if (!dados) return;
@@ -64,9 +64,8 @@ const configCarregada = fetch('config.json')
     if (Number.isFinite(esperaInteracao) && esperaInteracao >= 3) {
       config.tempoEsperaInteracao = esperaInteracao;
     }
-    // Chave e modelo do Gemini, usados para interpretar a fala do usuário
-    const chave = String(dados.geminiApiKey || '').trim();
-    if (chave) config.geminiApiKey = chave;
+    // O back-end informa se a chave está configurada, sem expor a chave
+    config.geminiAtivo = dados.geminiConfigurado === true;
     const modelo = String(dados.geminiModel || '').trim();
     if (modelo) config.geminiModel = modelo;
     // Permite desligar a redação das perguntas pelo Gemini
@@ -611,14 +610,12 @@ function interpretarSimNao(texto) {
 // Interpretação da resposta com a API Gemini
 // ---------------------------------------------------------------
 // O Gemini entende a frase do usuário e devolve a intenção em JSON.
-// Sem chave ou sem rede, as regras locais continuam valendo.
-const URL_GEMINI = 'https://generativelanguage.googleapis.com/v1beta/models/';
+// A chave fica no servidor (api-agenda.php). Sem chave ou sem rede,
+// as regras locais continuam valendo.
 
-// Tempo máximo, em milissegundos, de cada tentativa de chamada ao Gemini
-const LIMITE_GEMINI = 8000;
-
-// Modelos usados quando o modelo configurado falha (sobrecarga, indisponível ou sem resposta)
-const MODELOS_GEMINI_RESERVA = ['gemini-3.5-flash-lite', 'gemini-3.5-flash', 'gemini-flash-latest'];
+// Tempo máximo, em milissegundos, da chamada ao back-end PHP.
+// O PHP tenta até 4 modelos, com 8 segundos cada.
+const LIMITE_GEMINI = 35000;
 
 const ESQUEMA_GEMINI = {
   type: 'OBJECT',
@@ -699,56 +696,33 @@ const INSTRUCAO_GEMINI =
   'lembrete_antecedencia = texto curto ("15 minutos"). Deixe em branco o que não aparecer na frase.';
 
 function geminiConfigurado() {
-  return Boolean(String(config.geminiApiKey || '').trim());
+  return Boolean(config.geminiAtivo);
 }
 
-// Chama o Gemini com o modelo configurado. Se ele falhar por sobrecarga,
-// indisponibilidade ou tempo esgotado, tenta os modelos de reserva.
-// Devolve a resposta JSON da API ou lança um erro.
+// Chama o back-end PHP, que guarda a chave e tenta o modelo configurado
+// e os modelos de reserva. Devolve a resposta JSON do Gemini ou lança um erro.
 async function chamarGemini(corpo) {
-  const modelos = [config.geminiModel].concat(MODELOS_GEMINI_RESERVA);
-  const tentados = [];
-  let ultimoErro = null;
+  const controlador = typeof AbortController !== 'undefined' ? new AbortController() : null;
+  const limite = setTimeout(() => {
+    if (controlador) controlador.abort();
+  }, LIMITE_GEMINI);
 
-  for (const modelo of modelos) {
-    const nome = String(modelo || '').trim();
-    if (!nome || tentados.indexOf(nome) !== -1) continue;
-    tentados.push(nome);
-
-    const controlador = typeof AbortController !== 'undefined' ? new AbortController() : null;
-    const limite = setTimeout(() => {
-      if (controlador) controlador.abort();
-    }, LIMITE_GEMINI);
-
-    try {
-      const resposta = await fetch(
-        URL_GEMINI + encodeURIComponent(nome) + ':generateContent',
-        {
-          method: 'POST',
-          headers: {
-            'Content-Type': 'application/json',
-            'x-goog-api-key': config.geminiApiKey,
-          },
-          body: JSON.stringify(corpo),
-          signal: controlador ? controlador.signal : undefined,
-        }
-      );
-      if (!resposta.ok) {
-        const erro = new Error('HTTP ' + resposta.status + ' (' + nome + ')');
-        // Chave inválida ou pedido inválido: não adianta tentar outro modelo
-        erro.semReserva = resposta.status === 400 || resposta.status === 401 || resposta.status === 403;
-        throw erro;
-      }
-      return await resposta.json();
-    } catch (erro) {
-      ultimoErro = erro;
-      if (erro && erro.semReserva) throw erro;
-    } finally {
-      clearTimeout(limite);
+  try {
+    const resposta = await fetch('api-agenda.php?acao=gemini', {
+      method: 'POST',
+      headers: {
+        'Content-Type': 'application/json',
+      },
+      body: JSON.stringify({ corpo: corpo }),
+      signal: controlador ? controlador.signal : undefined,
+    });
+    if (!resposta.ok) {
+      throw new Error('HTTP ' + resposta.status + ' (api-agenda.php)');
     }
+    return await resposta.json();
+  } finally {
+    clearTimeout(limite);
   }
-
-  throw ultimoErro || new Error('Nenhum modelo Gemini disponível');
 }
 
 // Pergunta ao Gemini a intenção da frase. Devolve o objeto JSON ou null.
